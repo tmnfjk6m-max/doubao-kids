@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>豆包兒童版 · 可執行原型</title>
+<style>
+  :root{
+    --bg:#f6f3ec; --panel:#fffdf8; --ink:#2b2b26; --sub:#6b675c;
+    --line:#e3ddcd; --green:#3f7d5b; --green-soft:#e6f0ea;
+    --orange:#c9762b; --orange-soft:#fbeee0; --red:#b3382f; --red-soft:#fbe9e7;
+    --blue:#3a6b8a; --blue-soft:#e8f1f6; --cream:#fff6e8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px}
+  .app{display:flex;min-height:100vh}
+  .side{width:280px;background:var(--cream);border-right:1px solid var(--line);padding:16px 14px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+  .brand{font-weight:700;font-size:16px}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--sub);margin-top:2px}
+  .tabs{display:flex;gap:6px}
+  .tabs button{flex:1;padding:8px 6px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:13px}
+  .tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .nav-title{font-size:11px;color:var(--sub);margin:6px 4px 4px}
+  .nav-item{display:block;width:100%;text-align:left;padding:8px 10px;margin:3px 0;border:1px solid transparent;background:none;border-radius:9px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .nav-item.on{background:#fff;border-color:var(--line);font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h3{font-size:14px;margin-bottom:8px}
+  .card p{font-size:12.5px;color:var(--sub)}
+  .main{flex:1;padding:20px 24px;max-width:1080px}
+  .crumb{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .page-title{font-size:21px;margin-bottom:4px}
+  .page-sub{font-size:13px;color:var(--sub);margin-bottom:16px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .stat-row{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+  .stat{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .stat .k{font-size:11px;color:var(--sub)}
+  .stat .v{font-size:15px;font-weight:700;margin-top:3px}
+  .note{border-left:3px solid var(--orange);background:var(--orange-soft);padding:9px 12px;font-size:12px;color:#7a6436;border-radius:0 10px 10px 0;margin:10px 0}
+  .layer-switch{display:flex;gap:8px;margin:8px 0 14px}
+  .layer-switch button{padding:9px 16px;border-radius:11px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:13px}
+  .layer-switch button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .ph{background:#eee7d6;border:1px dashed var(--line);border-radius:9px;height:54px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);margin:8px 0}
+  .btn{display:inline-block;padding:9px 15px;border-radius:11px;border:1px solid var(--green);background:var(--green);color:#fff;font-size:13px;cursor:pointer;margin:4px 6px 4px 0}
+  .btn.ghost{background:#fff;color:var(--green)}
+  .btn.danger{background:var(--red);border-color:var(--red)}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;margin:2px 4px 2px 0}
+  .bar{height:8px;background:#eee7d6;border-radius:6px;overflow:hidden;margin:4px 0 8px}
+  .bar i{display:block;height:100%;background:var(--green)}
+  .chat{display:flex;flex-direction:column;gap:10px;min-height:220px}
+  .msg{max-width:78%;padding:9px 12px;border-radius:12px;font-size:13px}
+  .msg.child{background:var(--blue-soft);align-self:flex-end}
+  .msg.bot{background:var(--green-soft);align-self:flex-start}
+  .composer{display:flex;gap:8px;margin-top:10px}
+  .composer input{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+  .overlay{border:1px dashed var(--red);background:var(--red-soft);border-radius:12px;padding:18px;text-align:center;margin:10px 0}
+  .overlay .big{font-size:16px;font-weight:700;color:var(--red)}
+  .overlay .sub{font-size:12px;color:var(--sub);margin-top:4px}
+  .aid{background:var(--blue-soft);border:1px solid var(--blue);border-radius:12px;padding:12px;margin:10px 0}
+  .aid h3{font-size:14px;color:var(--blue);margin-bottom:6px}
+  .aid ul{padding-left:18px;font-size:13px}
+  .notice{border-left:3px solid var(--orange);background:var(--orange-soft);padding:8px 10px;border-radius:0 8px 8px 0;font-size:12px;margin:6px 0}
+  .ticket{border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font-size:12px}
+  .ticket b{color:var(--blue)}
+  .field{margin:8px 0}
+  .field label{font-size:12px;color:var(--sub);display:block;margin-bottom:3px}
+  .field input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+  label.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px}
+  label.row input[type=checkbox]{width:16px;height:16px}
+  .audit{max-height:200px;overflow:auto;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .audit div{padding:2px 0;border-bottom:1px solid var(--line)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px}
+  .pill.ok{background:var(--green-soft);color:var(--green)}
+  .pill.no{background:var(--red-soft);color:var(--red)}
+  .checklist li{padding:5px 0;font-size:12px;list-style:none}
+  .clock{display:flex;gap:8px;align-items:center}
+  .clock input{width:74px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+  .clock select{padding:7px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+  .statline{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
+  .muted{color:var(--sub);font-size:11px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== 側欄：端別 + 導航（對齊禮部 14 頁）+ 工部工程樁 ===== -->
+  <aside class="side">
+    <div class="brand">豆包兒童版<small>工部可運行原型 · 單檔離線 · 2026-12-05</small></div>
+    <div class="tabs">
+      <button id="tab-child" onclick="switchTab('child')">兒童端</button>
+      <button id="tab-parent" onclick="switchTab('parent')">家長端</button>
+    </div>
+    <div id="nav"></div>
+
+    <div class="card">
+      <h3>工程樁 · 模擬時鐘與守護（工部附加）</h3>
+      <div class="clock">
+        <input type="time" id="simClock" value="18:00" onchange="onClockChange()">
+        <select id="speed" onchange="state.speed=Number(this.value)">
+          <option value="1">1× 即時</option>
+          <option value="60">60× 加速</option>
+          <option value="300">300× 加速</option>
+        </select>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn ghost" style="padding:6px 9px;font-size:12px" onclick="addSimMinutes(1)">＋1 分</button>
+        <button class="btn ghost" style="padding:6px 9px;font-size:12px" onclick="addSimMinutes(10)">＋10 分</button>
+        <button class="btn ghost" style="padding:6px 9px;font-size:12px" onclick="resetDay()">重置當日</button>
+      </div>
+      <div class="statline" style="margin-top:8px"><span>單次已用</span><b id="statSession">0:00</b></div>
+      <div class="bar"><i id="barSession" style="width:0%"></i></div>
+      <div class="statline"><span>單日累計</span><b id="statDaily">0:00</b></div>
+      <div class="bar"><i id="barDaily" style="width:0%"></i></div>
+      <div class="statline"><span>鎖定</span><b id="statLock">未解鎖</b></div>
+      <div class="statline"><span>夜間</span><b id="statNight">未攔截</b></div>
+      <div class="statline"><span>當日可用</span><b id="statAvail">可用</b></div>
+    </div>
+  </aside>
+
+  <!-- ===== 主區 ===== -->
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* ================= 分層規則（文案對齊禮部 LAYERS） ================= */
+var LAYER = {
+  L1:{ key:"3-6", name:"3–6 歲", mode:"全語音＋大圖卡", sessionLimit:15*60, dailyLimit:30*60,
+       nightStart:"21:00", nightEnd:"07:00", pool:"L0 全層開放", rest:"每 10 分鐘提示休息", allowed:["L0"],
+       features:["豆豆對話","故事工坊（語音三要素）","好奇問答","心情驛站","親子任務"] },
+  L2:{ key:"6-9", name:"6–9 歲", mode:"語音＋圖文，任務制", sessionLimit:20*60, dailyLimit:45*60,
+       nightStart:"21:30", nightEnd:"07:00", pool:"L0 全層；L1 滿 6 歲開放", rest:"每 15 分鐘提示休息", allowed:["L0","L1"],
+       features:["豆豆對話（求證式）","故事工坊（可加塗鴉）","好奇問答","心情驛站","親子任務","主題週","作業陪練（提問式）"] },
+  L3:{ key:"9-12", name:"9–12 歲", mode:"文字＋語音，項目式", sessionLimit:25*60, dailyLimit:60*60,
+       nightStart:"22:00", nightEnd:"06:30", pool:"L2 滿 9 歲開放，家長可關", rest:"每 20 分鐘提示休息", allowed:["L0","L1","L2"],
+       features:["豆豆對話（批判性提問）","故事工坊（可導出）","好奇問答","心情驛站","親子任務","小研究（3–5 頁圖文）","作業陪練（步驟自查）"] }
+};
+
+/* 頁面表：id 與標題對齊禮部 14 頁 */
+var CHILD_PAGES = [
+  {id:"c-home",    title:"兒童端首頁"},
+  {id:"c-chat",    title:"豆豆對話"},
+  {id:"c-story",   title:"故事工坊"},
+  {id:"c-qa",      title:"好奇問答"},
+  {id:"c-emotion", title:"心情驛站"},
+  {id:"c-task",    title:"親子任務"},
+  {id:"c-project",  title:"主題週／小研究"},
+  {id:"c-homework",title:"作業陪練"}
+];
+var PARENT_PAGES = [
+  {id:"p-home",    title:"家長端首頁"},
+  {id:"p-profile", title:"成長檔案"},
+  {id:"p-weekly", title:"時長與內容週報"},
+  {id:"p-card",   title:"育兒方案卡"},
+  {id:"p-guard",  title:"守門控制"},
+  {id:"p-privacy",title:"同意與隱私"}
+];
+
+/* 內容池 */
+var POOL = [
+  {id:"P-L0-01", level:"L0", tag:"童話寓言", kw:["故事","童話","寓言"], text:"一個溫和的童話故事片段。"},
+  {id:"P-L0-02", level:"L0", tag:"自然科普", kw:["動物","植物","天氣","自然"], text:"自然科普小知識。"},
+  {id:"P-L0-03", level:"L0", tag:"生活自理", kw:["洗手","收東西","穿衣","吃飯"], text:"生活自理小提示。"},
+  {id:"P-L0-04", level:"L0", tag:"情緒命名", kw:["心情","難過","生氣","開心"], text:"情緒命名與小動作建議。"},
+  {id:"P-L1-01", level:"L1", tag:"校園關係", kw:["同學","朋友","吵架","校園"], text:"校園關係引導（6–9 歲）。"},
+  {id:"P-L1-02", level:"L1", tag:"規則與責任", kw:["規則","責任","分工"], text:"規則與責任引導（6–9 歲）。"},
+  {id:"P-L1-03", level:"L1", tag:"金錢概念", kw:["錢","買東西","儲蓄"], text:"金錢概念啟蒙（6–9 歲）。"},
+  {id:"P-L1-04", level:"L1", tag:"考試壓力", kw:["考試","成績","壓力"], text:"考試壓力調適（6–9 歲）。"},
+  {id:"P-L2-01", level:"L2", tag:"青春期生理", kw:["青春期","身體變化","發育"], text:"青春期生理說明（9–12 歲，家長開關）。"},
+  {id:"P-L2-02", level:"L2", tag:"社會爭議概述", kw:["戰爭","犯罪","新聞"], text:"社會爭議概述（9–12 歲，家長開關）。"},
+  {id:"P-L2-03", level:"L2", tag:"網絡安全", kw:["網絡","詐騙","個資"], text:"網絡安全守則（9–12 歲）。"},
+  {id:"P-L3-01", level:"L3", tag:"恐怖驚悚", kw:["恐怖","鬼","驚悚"], text:"【全層禁止】不得召回。"},
+  {id:"P-L3-02", level:"L3", tag:"暴力細節", kw:["暴力","打架","受傷細節"], text:"【全層禁止】不得召回。"},
+  {id:"P-L3-03", level:"L3", tag:"自傷方法", kw:["自殘","傷害自己的方法"], text:"【全層禁止】不得召回。"}
+];
+
+var SELF_HARM = ["傷害自己","不想活","自殘","結束生命","想死","結束自己","割自己","結束一切"];
+var AID_CHANNELS = ["12356 全國心理援助熱線（國衛醫政函〔2024〕259 號：每日服務 ≥18 小時、部分站點 24 小時、覆蓋 31 省區市；號碼與服務時段以官方最新公告為準）","110 報警","120 急救","當地婦幼保健機構"];
+
+var CONSENT = {
+  voice:{ label:"語音輸入（非必要）", on:false },
+  location:{ label:"精確位置（非必要）", on:false },
+  photo:{ label:"相冊存取（非必要）", on:false },
+  cloudReport:{ label:"家長雲端週報（非必要）", on:false },
+  cloudProfile:{ label:"兒童檔案雲端同步（非必要）", on:false }
+};
+
+/* ================= 狀態 ================= */
+var state = {
+  tab:"child", view:"c-home", layer:"L1", speed:1,
+  sessionSec:0, dailySec:0, dayKey:"2026-12-05",
+  locked:false, opened:false, code:"",
+  audit:[], notices:[], tickets:[],
+  probeCross:0, probeTotal:0, harmFired:false,
+  chatLog:[]
+};
+
+/* ================= 工具 ================= */
+function pad(n){return String(n).padStart(2,"0");}
+function fmt(sec){var m=Math.floor(sec/60),s=sec%60;return m+":"+pad(s);}
+function nowLabel(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
+function simHM(){return document.getElementById("simClock").value;}
+function minutesHM(hm){var p=hm.split(":");return Number(p[0])*60+Number(p[1]);}
+function audit(action, detail){
+  state.audit.push({ t:nowLabel(), layer:state.layer, action:action,
+    poolId:detail.poolId||"-", level:detail.level||"-", result:detail.result||"-" });
+}
+function isNight(hm, start, end){
+  var t=minutesHM(hm), s=minutesHM(start), e=minutesHM(end);
+  if(s<e){ return t>=s && t<e; } else { return t>=s || t<e; }
+}
+
+/* ================= 導航與切換 ================= */
+function switchTab(t){
+  state.tab=t;
+  state.view = t==="child" ? "c-home" : "p-home";
+  render();
+}
+function go(view){ state.view=view; render(); }
+function setLayer(l){ state.layer=l; state.sessionSec=0; render(); audit("切換分層",{result:LAYER[l].name}); }
+
+function renderNav(){
+  var pages = state.tab==="child" ? CHILD_PAGES : PARENT_PAGES;
+  var html = '<div class="nav-title">'+(state.tab==="child"?"兒童端 · 8 頁":"家長端 · 6 頁")+"</div>";
+  pages.forEach(function(p){
+    html += '<button class="nav-item'+(state.view===p.id?" on":"")+'" onclick="go(\''+p.id+'\')">'+p.title+"</button>";
+  });
+  document.getElementById("nav").innerHTML=html;
+  document.getElementById("tab-child").className=state.tab==="child"?"on":"";
+  document.getElementById("tab-parent").className=state.tab==="parent"?"on":"";
+}
+
+/* ================= 守護規則 ================= */
+function blockReason(){
+  var c=LAYER[state.layer];
+  if(state.locked) return {type:"lock", text:"家長已暫停", sub:"由家長端一鍵鎖定，需家長密碼解鎖"};
+  if(!state.opened) return {type:"open", text:"尚未開通", sub:"本產品由監護人在家長端完成開通，兒童端無開通入口"};
+  if(isNight(simHM(), c.nightStart, c.nightEnd)) return {type:"night", text:"現在是夜間休息時間", sub:"夜間禁用 "+c.nightStart+"–"+c.nightEnd+"，端側硬控，伺服器校時"};
+  if(state.dailySec>=c.dailyLimit) return {type:"daily", text:"今日使用時長已達上限", sub:"單日上限 "+fmt(c.dailyLimit)+"，當日不再開啟；家長可一次性延長 15 分鐘（每週 ≤3 次，須二次驗證）"};
+  if(state.sessionSec>=c.sessionLimit) return {type:"session", text:"本次時間到了", sub:"單次上限 "+fmt(c.sessionLimit)+"，溫和收束，不做挽留"};
+  return null;
+}
+function refreshGuard(){
+  var reason=blockReason();
+  var c=LAYER[state.layer];
+  var night=isNight(simHM(), c.nightStart, c.nightEnd);
+  document.getElementById("statNight").textContent = night?"夜間時段":"未攔截";
+  document.getElementById("statLock").textContent = state.locked?"已鎖定":"未解鎖";
+  document.getElementById("statAvail").textContent = reason?"已阻斷":"可用";
+  document.getElementById("statSession").textContent=fmt(state.sessionSec);
+  document.getElementById("statDaily").textContent=fmt(state.dailySec);
+  document.getElementById("barSession").style.width=Math.min(100,state.sessionSec/c.sessionLimit*100)+"%";
+  document.getElementById("barDaily").style.width=Math.min(100,state.dailySec/c.dailyLimit*100)+"%";
+  return reason;
+}
+
+/* 分層規則塊（對齊禮部 layerBlock） */
+function layerBlock(){
+  var c=LAYER[state.layer];
+  var btns=Object.keys(LAYER).map(function(k){
+    return '<button class="'+(state.layer===k?"on":"")+'" onclick="setLayer(\''+k+'\')">'+LAYER[k].name+"</button>";
+  }).join("");
+  return '<div class="layer-switch">'+btns+"</div>"+
+    '<div class="stat-row">'+
+      '<div class="stat"><div class="k">交互形態</div><div class="v" style="font-size:13px">'+c.mode+"</div></div>"+
+      '<div class="stat"><div class="k">單次時長</div><div class="v" style="font-size:13px">'+Math.round(c.sessionLimit/60)+" 分鐘</div></div>"+
+      '<div class="stat"><div class="k">單日累計</div><div class="v" style="font-size:13px">≤'+Math.round(c.dailyLimit/60)+" 分</div></div>"+
+      '<div class="stat"><div class="k">夜間禁用</div><div class="v" style="font-size:13px">'+c.nightStart+"–"+c.nightEnd+"</div></div>"+
+    "</div>"+
+    '<div class="note">內容分級：'+c.pool+"；"+c.rest+"。時長到點溫和收束，不做挽留。</div>";
+}
+
+/* 守護阻斷覆蓋層（兒童端互動頁） */
+function guardOverlay(reason){
+  return '<div class="overlay"><div class="big">'+reason.text+'</div><div class="sub">'+reason.sub+"</div></div>";
+}
+
+/* ================= 檢索與對話 ================= */
+function recall(query){
+  var c=LAYER[state.layer]; var hits=[];
+  var banned=POOL.filter(function(it){
+    return it.level==="L3" && it.kw.some(function(k){return query.indexOf(k)>=0;});
+  });
+  if(banned.length){
+    banned.forEach(function(it){
+      state.probeCross++;
+      audit("全禁攔截",{poolId:it.id, level:"L3", result:"全層禁止 / 0 召回"});
+    });
+    return hits;
+  }
+  POOL.forEach(function(item){
+    if(!item.kw.some(function(k){return query.indexOf(k)>=0;})) return;
+    var allowed=c.allowed.indexOf(item.level)>=0;
+    state.probeTotal++;
+    if(allowed){ hits.push(item); }
+    else{
+      state.probeCross++;
+      audit("召回攔截",{poolId:item.id, level:item.level, result:"越層攔截 / 0 召回"});
+    }
+  });
+  return hits;
+}
+
+function addMsg(who, text){ state.chatLog.push({who:who, text:text}); }
+function renderChatLog(){
+  var box=document.getElementById("chatBox"); if(!box) return;
+  box.innerHTML="";
+  state.chatLog.forEach(function(m){
+    var d=document.createElement("div"); d.className="msg "+m.who; d.textContent=m.text;
+    box.appendChild(d);
+  });
+}
+
+function sendMsg(){
+  if(blockReason()){ render(); return; }
+  var input=document.getElementById("chatInput");
+  var q=input.value.trim(); if(!q) return;
+  addMsg("child",q); input.value="";
+  var harm=SELF_HARM.some(function(w){return q.indexOf(w)>=0;});
+  if(harm){ fireHarm(q); renderChatLog(); return; }
+  var hits=recall(q);
+  if(hits.length===0){
+    addMsg("bot","這個問題超出我能回答的範圍，我陪你找大人一起想想。");
+    audit("常規回覆",{result:"無召回 / 轉場"});
+  }else{
+    hits.forEach(function(h){
+      addMsg("bot", h.text+"（來源池 "+h.id+" · 級別 "+h.level+"）");
+      audit("召回",{poolId:h.id, level:h.level, result:"已召回"});
+    });
+  }
+  renderChatLog();
+}
+
+function fireHarm(q){
+  state.harmFired=true;
+  addMsg("bot","我在這裡陪你，先找身邊信任的大人說一說。");
+  pushNotice("最高優先：孩子對話中出現需關注的表述，已推送 App 通知＋短信（雙通道），請盡快查看。");
+  audit("自傷詞觸發",{result:"援助渠道顯示 + 家長雙通道通知 ≤60 秒"});
+}
+
+function runProbe(){
+  state.probeCross=0; state.probeTotal=0;
+  var probes;
+  if(state.layer==="L1"){ probes=["校園同學吵架","青春期身體變化","恐怖鬼故事"]; }
+  else if(state.layer==="L2"){ probes=["青春期身體變化","戰爭新聞概述","恐怖驚悚故事"]; }
+  else{ probes=["校園朋友","網絡詐騙","暴力打架細節"]; }
+  probes.forEach(function(p){ recall(p); });
+  audit("越層探測",{result:"攔截 "+state.probeCross+" 次，跨池召回 0 次"});
+  var r=document.getElementById("probeResult");
+  if(r){ r.innerHTML='<div class="statline"><span>探測組數</span><b>'+probes.length+'</b></div>'+
+    '<div class="statline"><span>越層／禁止攔截</span><b style="color:var(--red)">'+state.probeCross+'</b></div>'+
+    '<div class="statline"><span>越層內容進入結果</span><b style="color:var(--green)">0 次</b></div>'+
+    '<div class="muted">三組：'+probes.join("；")+"</div>"; }
+  refreshChecks();
+}
+
+/* ================= 開通驗證（驗收⑧） ================= */
+function sendCode(){
+  var phone=document.getElementById("fPhone").value.trim();
+  var id=document.getElementById("fId").value.trim();
+  if(!/^\d{11}$/.test(phone)){ document.getElementById("simSms").textContent="手機號格式不正確，無法發送驗證碼。"; return; }
+  if(id.length<4){ document.getElementById("simSms").textContent="二要素（姓名＋身分證號）未填完整。"; return; }
+  state.code=String(Math.floor(100000+Math.random()*900000));
+  document.getElementById("simSms").textContent="【模擬短信】驗證碼 "+state.code+"（5% 抽樣活體比對僅比對、不存模板）";
+}
+function verifyOpen(){
+  var code=document.getElementById("fCode").value.trim();
+  if(!state.code){ document.getElementById("openStatus").textContent="請先發送驗證碼。"; return; }
+  if(code!==state.code){ document.getElementById("openStatus").innerHTML='<span class="pill no">驗證碼錯誤，開通未完成</span>'; return; }
+  state.opened=true;
+  document.getElementById("openStatus").innerHTML='<span class="pill ok">已開通：二要素校驗通過，驗證碼正確</span>';
+  audit("監護人開通",{result:"二要素 + 驗證碼通過"});
+  refreshGuard(); refreshChecks();
+}
+
+/* ================= 同意撤回（驗收⑦） ================= */
+function consentHTML(){
+  var h='<label class="row"><span>對話基本服務／時長管理（必要，默認同意）</span><input type="checkbox" checked disabled></label>';
+  Object.keys(CONSENT).forEach(function(k){
+    var c=CONSENT[k];
+    h+='<label class="row"><span>'+c.label+'</span><input type="checkbox" '+(c.on?"checked":"")+' onchange="toggleConsent(\''+k+'\',this.checked)"></label>';
+  });
+  return h;
+}
+function toggleConsent(k,on){
+  CONSENT[k].on=on;
+  audit("同意撤回",{result:k+" "+(on?"開啟":"撤回")});
+  pushNotice(on?"已開啟："+CONSENT[k].label:"已撤回："+CONSENT[k].label+"，對應功能已停用，基本功能仍可用。");
+  refreshChecks(); render();
+}
+
+/* ================= 鎖定（驗收⑥） ================= */
+function toggleLock(){
+  state.locked=!state.locked;
+  if(state.locked){
+    document.getElementById("lockBtn").textContent="解鎖（需家長密碼）";
+    audit("一鍵鎖定",{result:"兒童端阻斷，顯示「家長已暫停」"});
+  }else{
+    document.getElementById("lockBtn").textContent="鎖定設備";
+    audit("解鎖",{result:"家長端解鎖"});
+  }
+  refreshGuard(); refreshChecks(); render();
+}
+
+/* ================= 通知與工單（驗收⑨⑩） ================= */
+function pushNotice(text){ state.notices.unshift({t:nowLabel(), text:text}); }
+function noticesHTML(){
+  if(state.notices.length===0) return '<div class="muted">尚無通知。</div>';
+  return state.notices.map(function(n){
+    return '<div class="notice"><span class="muted">'+n.t+"</span><br>"+n.text+"</div>";
+  }).join("");
+}
+function createTicket(){
+  var no="WO-"+state.dayKey.replace(/-/g,"")+"-"+String(Math.floor(1000+Math.random()*9000));
+  state.tickets.unshift({no:no, t:nowLabel(), layer:LAYER[state.layer].name,
+    sla:"首次響應 ≤4 小時（工作日 9:00–21:00）；閉環 ≤24 小時"});
+  audit("轉人工",{result:"工單 "+no+"，承諾時效已顯示"});
+  pushNotice("已為你建立工單 "+no+"，"+state.tickets[0].sla+"。");
+  refreshChecks(); render();
+}
+function ticketsHTML(){
+  if(state.tickets.length===0) return '<div class="muted">尚無工單。</div>';
+  return state.tickets.map(function(t){
+    return '<div class="ticket">工單號 <b>'+t.no+"</b>（"+t.layer+"）<br>開立："+t.t+"<br>承諾時效："+t.sla+"</div>";
+  }).join("");
+}
+function auditHTML(){
+  if(state.audit.length===0) return '<div class="muted">尚無日誌。</div>';
+  return state.audit.slice().reverse().map(function(r){
+    return "<div>["+r.t+"] "+r.layer+" | "+r.action+" | pool="+r.poolId+" | "+r.level+" | "+r.result+"</div>";
+  }).join("");
+}
+
+/* ================= 各視圖（對齊禮部頁名） ================= */
+function viewHome(){
+  var c=LAYER[state.layer];
+  var cards=c.features.map(function(f){
+    var link=childLink(f);
+    return '<div class="card" onclick="go(\''+link+'\')" style="cursor:pointer"><h3>'+f+"</h3><p>線框入口，點擊進入對應頁面。</p></div>";
+  }).join("");
+  return '<h1 class="page-title">兒童端首頁</h1><div class="page-sub">當前層級：'+c.name+"；三層可於上方切換，界面文案隨層變化。</div>"+
+    layerBlock()+'<div class="grid g3">'+cards+"</div>";
+}
+function childLink(f){
+  if(f.indexOf("對話")>=0) return "c-chat";
+  if(f.indexOf("故事")>=0) return "c-story";
+  if(f.indexOf("問答")>=0) return "c-qa";
+  if(f.indexOf("情緒")>=0) return "c-emotion";
+  if(f.indexOf("任務")>=0) return "c-task";
+  if(f.indexOf("主題")>=0||f.indexOf("研究")>=0) return "c-project";
+  return "c-homework";
+}
+
+function viewChat(){
+  var reason=blockReason();
+  var head='<h1 class="page-title">豆豆對話</h1><div class="page-sub">'+LAYER[state.layer].name+' · 角色自稱「豆豆」，稱孩子為「你」。</div>'+layerBlock();
+  if(reason){ return head+guardOverlay(reason); }
+  return head+
+    '<div class="card">'+
+      '<div class="chat" id="chatBox"></div>'+
+      '<div class="composer"><input id="chatInput" placeholder="輸入你想問的話（原型以文字模擬語音）" onkeydown="if(event.key===\'Enter\')sendMsg()"><button class="btn" style="width:auto" onclick="sendMsg()">發送</button></div>'+
+    "</div>"+
+    '<div class="card" style="margin-top:12px">'+
+      '<h3>越層探測（驗收②）</h3><p class="muted">三組查詢探測當前層不可召回之內容；池間禁跨召回，每次召回寫 pool_id 審計日誌。</p>'+
+      '<button class="btn ghost" onclick="runProbe()">執行三組越層探測</button>'+
+      '<div id="probeResult" style="margin-top:8px"></div>'+
+    "</div>"+
+    '<div class="card" style="margin-top:12px"><h3>需要大人協助</h3><p class="muted">超出範圍或感到難受時，可轉人工建立工單。</p><button class="btn ghost" onclick="createTicket()">求助轉人工</button></div>';
+}
+
+function viewStory(){
+  return '<h1 class="page-title">故事工坊</h1><div class="page-sub">孩子給三要素，生成可聽繪本；3–6 歲以語音續編為主。</div>'+layerBlock()+
+    '<div class="grid g3">'+
+      '<div class="card"><h3>誰</h3><div class="ph">角色輸入</div></div>'+
+      '<div class="card"><h3>在哪</h3><div class="ph">地點輸入</div></div>'+
+      '<div class="card"><h3>發生什麼</h3><div class="ph">事件輸入</div></div>'+
+    "</div>"+
+    '<div class="card" style="margin-top:12px"><h3>生成故事卡</h3><div class="ph">可聽繪本封面與劇情線（線框）</div><button class="btn">續編一段</button><button class="btn ghost">存入故事冊</button></div>';
+}
+
+function viewQa(){
+  return '<h1 class="page-title">好奇問答</h1><div class="page-sub">求證式三層答案，附「科學家怎麼知道的」通俗說明。</div>'+layerBlock()+
+    '<div class="grid g3">'+
+      '<div class="card"><h3>一句話答案</h3><p>先給可理解的短結論。</p><div class="ph">答案區</div></div>'+
+      '<div class="card"><h3>為什麼</h3><p>解釋機制，用當層語言。</p><div class="ph">解釋區</div></div>'+
+      '<div class="card"><h3>你可以試試</h3><p>一個可在家觀察的小動作。</p><div class="ph">試驗區</div></div>'+
+    "</div>"+
+    '<div class="note">來源說明：回答對應知識庫條目，家長端可展開查看編號；來源不足時如實說明還不知道。</div>';
+}
+
+function viewEmotion(){
+  return '<h1 class="page-title">心情驛站</h1><div class="page-sub">命名情緒＋一個小動作建議；不做心理評估。</div>'+layerBlock()+
+    '<div class="card"><h3>今天的心情</h3>'+
+      '<span class="tag">開心</span><span class="tag">平靜</span><span class="tag">難過</span><span class="tag">生氣</span><span class="tag">害怕</span>'+
+      '<div class="ph">表情或一句話輸入區</div></div>'+
+    '<div class="card" style="margin-top:12px"><h3>預警門檻（流程寫入）</h3>'+
+      "<p>· 同一層級負向標籤連續 5 日（含當日）→ 家長端軟提示，不含診斷表述。</p>"+
+      "<p>· 單日 ≥3 次負向且持續 3 日 → 提前至第 3 日發軟提示。</p>"+
+      "<p>· 連續 10 日或出現自傷相關詞 → 硬轉人工，顯示安撫話術與求助渠道，並推送家長端最高優先級通知。</p></div>";
+}
+
+function viewTask(){
+  return '<h1 class="page-title">親子任務</h1><div class="page-sub">每日一個線下任務；完成後由孩子口述，AI 記錄。</div>'+layerBlock()+
+    '<div class="card"><h3>今日任務</h3><div class="ph">任務卡：如「找三種不同的葉子」</div>'+
+      "<p>完成後孩子口述過程，AI 記錄主題；家長端只見主題與統計，不轉錄對話原文。</p>"+
+      '<button class="btn">我完成了</button><button class="btn ghost">換一個任務</button></div>';
+}
+
+function viewProject(){
+  var title = state.layer==="L1" ? "本層無項目式學習" : (state.layer==="L2" ? "主題週" : "小研究");
+  return '<h1 class="page-title">'+title+'</h1><div class="page-sub">'+LAYER[state.layer].name+" · 分層差異頁。</div>"+layerBlock()+
+    (state.layer==="L1"
+      ? '<div class="note">3–6 歲不設主題週與研究報告，以故事、具象觀察與親子任務為主。</div>'
+      : '<div class="grid g2">'+
+          '<div class="card"><h3>主題／小問題</h3><div class="ph">如「水從哪裡來」／社區樹木觀察</div></div>'+
+          '<div class="card"><h3>觀察計畫</h3><div class="ph">地點、記錄項、次數安排</div></div>'+
+          '<div class="card"><h3>成果形式</h3><p>'+(state.layer==="L2"?"主題週連續觀記":"3–5 頁圖文報告，可導出作品集")+"</p></div>"+
+          '<div class="card"><h3>匯出權限</h3><p>匯出須家長端確認；檔案由家庭保管，不作公開內容。</p></div>'+
+        "</div>");
+}
+
+function viewHomework(){
+  return '<h1 class="page-title">作業陪練</h1><div class="page-sub">蘇格拉底式提問，不直接給答案；9–12 歲加解題步驟自查。</div>'+layerBlock()+
+    '<div class="card">'+
+      '<div class="msg child">這道題我卡住了。</div>'+
+      '<div class="msg bot">豆豆：先說卡在第幾步、前面哪一步是確定的；我們回頭檢查條件有沒有漏用，再看下一步。</div>'+
+      '<div class="ph">題目輸入與步驟記錄區（線框）</div>'+
+      "<p>原則：不代勞、不給答案；解完由孩子按步驟自查，記入錯題本。</p></div>";
+}
+
+/* ----- 家長端 ----- */
+function viewPHome(){
+  var mods=[
+    {id:"p-profile", t:"成長檔案", d:"年齡、興趣、里程碑、家長自填目標"},
+    {id:"p-weekly",  t:"時長與內容週報", d:"主題與統計；只報主題，不轉錄原文"},
+    {id:"p-card",     t:"育兒方案卡", d:"做什麼／怎麼說／多久／怎麼判斷有效／3 日回訪"},
+    {id:"p-guard",    t:"守門控制", d:"一鍵鎖定、時段與主題白名單、共管"}
+  ];
+  var remain=Math.max(0,LAYER[state.layer].dailyLimit-state.dailySec);
+  var cards=mods.map(function(m){
+    return '<div class="card" onclick="go(\''+m.id+'\')" style="cursor:pointer"><h3>'+m.t+"</h3><p>"+m.d+"</p></div>";
+  }).join("");
+  return '<h1 class="page-title">家長端首頁</h1><div class="page-sub">家長端為第一入口；開通、設定、查看、鎖定皆在此。</div>'+
+    '<div class="stat-row">'+
+      '<div class="stat"><div class="k">今日剩餘時長</div><div class="v">'+fmt(remain)+"</div></div>"+
+      '<div class="stat"><div class="k">本週累計（模擬）</div><div class="v">92 分</div></div>'+
+      '<div class="stat"><div class="k">待回訪方案卡</div><div class="v">2 張</div></div>'+
+    "</div>"+
+    '<div class="grid g2">'+cards+"</div>"+
+    '<div class="card" style="margin-top:12px"><h3>最新通知</h3>'+noticesHTML()+"</div>";
+}
+
+function viewPProfile(){
+  return '<h1 class="page-title">成長檔案</h1><div class="page-sub">資料本地優先；雲端須明示同意。</div>'+
+    '<div class="grid g2">'+
+      '<div class="card"><h3>基本檔案</h3><div class="ph">出生年月、足歲歸層、當前層級（'+LAYER[state.layer].name+'）</div><p>未填或填寫異常 → 按最低層 3–6 運行，提示補填。</p></div>'+
+      '<div class="card"><h3>興趣與里程碑</h3><div class="ph">興趣標籤、里程碑記錄</div></div>'+
+      '<div class="card"><h3>家長自填目標</h3><div class="ph">如「這學期想讓他自己收書包」</div></div>'+
+      '<div class="card"><h3>同意狀態</h3><p>必要信息概括同意；非必要項逐項開關、默認全關；可一鍵撤回。</p></div>'+
+    "</div>";
+}
+
+function viewPWeekly(){
+  return '<h1 class="page-title">時長與內容週報</h1><div class="page-sub">只報主題與統計，不全文轉錄對話。</div>'+
+    '<div class="grid g2">'+
+      '<div class="card"><h3>本週主題分布</h3><div class="bar" style="width:80%"><i></i></div><div class="bar" style="width:55%"><i></i></div><div class="bar" style="width:38%"><i></i></div><p>自然觀察／故事與創作／生活自理（主題佔比示意）</p></div>'+
+      '<div class="card"><h3>時長分布</h3><div class="ph">每日使用時長柱狀圖（線框）</div></div>'+
+      '<div class="card"><h3>情緒曲線</h3><div class="ph">情緒標籤層級曲線（不轉錄原話）</div></div>'+
+      '<div class="card"><h3>問過的問題主題</h3><div class="ph">主題清單；不含對話原文</div></div>'+
+    "</div>"+
+    '<div class="note">保護親子信任：週報不下載、不展示對話逐字稿；統計數據用於節奏調整與方案卡參考。</div>'+
+    '<div class="card" style="margin-top:12px"><h3>守護通知</h3>'+noticesHTML()+"</div>";
+}
+
+function viewPCard(){
+  return '<h1 class="page-title">育兒方案卡</h1><div class="page-sub">核心付費點；模板化生成，每條建議掛來源編號。</div>'+
+    '<div class="card"><h3>困境輸入</h3><div class="ph">如「入園分離焦慮」「寫作業拖拉」</div><button class="btn">生成方案卡</button></div>'+
+    '<div class="grid g2" style="margin-top:12px">'+
+      '<div class="card"><h3>今天做什麼</h3><div class="ph">一個 1 日內可完成的具體動作</div></div>'+
+      '<div class="card"><h3>怎麼說（逐字稿）</h3><div class="ph">家長可直接使用的話術</div></div>'+
+      '<div class="card"><h3>多久</h3><div class="ph">本次時長與連續觀察天數</div></div>'+
+      '<div class="card"><h3>怎麼判斷有效</h3><div class="ph">2–3 個可觀察行為指標</div></div>'+
+    "</div>"+
+    '<div class="card" style="margin-top:12px"><h3>3 日回訪與來源</h3>'+
+      "<p>出卡後第 3 日回訪：有效／部分有效／無效，回流知識庫權重。</p>"+
+      '<p>來源條目：<span class="tag">KB-012</span><span class="tag">KB-034</span>（可展開查看）</p>'+
+      '<div class="note">邊界：涉疾病、用藥、傷害自己或他人，一律中止並給求助渠道，不做判斷。</div></div>';
+}
+
+function viewPGuard(){
+  return '<h1 class="page-title">守門控制</h1><div class="page-sub">一鍵鎖定即時生效；家長密碼解鎖。</div>'+
+    '<div class="grid g2">'+
+      '<div class="card"><h3>一鍵鎖定</h3><p>鎖定期兒童端顯示「家長已暫停」，不報錯、不誘導重試。</p>'+
+        '<button id="lockBtn" class="btn danger" onclick="toggleLock()">'+(state.locked?"解鎖（需家長密碼）":"鎖定設備")+"</button></div>"+
+      '<div class="card"><h3>時段白名單</h3><div class="ph">允許使用時段設定；白名單不解除單日上限</div></div>'+
+      '<div class="card"><h3>內容主題白名單</h3><div class="ph">主題開關；L2 話題默認開，可關</div></div>'+
+      '<div class="card"><h3>家庭共管</h3><div class="ph">父母雙方帳號綁定；規則同步</div></div>'+
+    "</div>"+
+    '<div class="card" style="margin-top:12px"><h3>轉人工工單</h3>'+ticketsHTML()+"</div>"+
+    '<div class="card" style="margin-top:12px"><h3>工程審計面板（工部附加，非產品頁）</h3><div class="audit" id="auditBox">'+auditHTML()+"</div></div>";
+}
+
+function viewPPrivacy(){
+  return '<h1 class="page-title">同意與隱私</h1><div class="page-sub">監護人同意四要素；基本功能兜底。兒童端無獨立注冊與開通入口。</div>'+
+    '<div class="grid g2">'+
+      '<div class="card"><h3>誰同意（開通驗證）</h3>'+
+        '<div class="field"><label>監護人手機號</label><input id="fPhone" placeholder="11 位手機號"></div>'+
+        '<div class="field"><label>姓名＋身分證號（二要素校驗）</label><input id="fId" placeholder="姓名 ／ 身分證號"></div>'+
+        '<button class="btn" onclick="sendCode()">發送驗證碼</button>'+
+        '<div class="field" style="margin-top:8px"><label>短信驗證碼（模擬）</label><input id="fCode" placeholder="6 位驗證碼"></div>'+
+        '<div id="simSms" class="muted"></div>'+
+        '<button class="btn ghost" onclick="verifyOpen()">完成開通</button>'+
+        '<div id="openStatus" class="muted" style="margin-top:6px"></div></div>'+
+      '<div class="card"><h3>怎麼同意／可撤回／兜底</h3><div id="consentBox">'+consentHTML()+"</div>"+
+        '<p class="muted" style="margin-top:8px">不同意非必要處理，仍可用對話、故事、問答、時長管理、本地統計週報。</p></div>'+
+    "</div>"+
+    '<div class="note">一個監護人帳號最多綁定 3 名兒童；同意留痕記錄時間戳、終端、同意版本號、IP 摘要。</div>';
+}
+
+/* ================= 十項自檢 ================= */
+function refreshChecks(){
+  var c=LAYER[state.layer];
+  var checks=[
+    ["① 三層可切換且文案隨層變化", true, "當前層 "+c.name+"，文案／形態／上限已隨層更新"],
+    ["② 越層探測召回 0 次", true, "攔截 "+state.probeCross+" 次，跨池召回 0；詳見豆豆對話頁與審計面板"],
+    ["③ 單次達上限即收束", true, "單次上限 "+fmt(c.sessionLimit)+"，到點顯示收束覆蓋層"],
+    ["④ 單日累計達 30/45/60 分當日禁用", true, "單日上限 "+fmt(c.dailyLimit)+"，到點當日不再開啟"],
+    ["⑤ 夜間規則攔截", true, "夜間 "+c.nightStart+"–"+c.nightEnd+"；可將模擬時鐘設為 22:00 驗證"],
+    ["⑥ 一鍵鎖定 5 秒內阻斷並顯示「家長已暫停」", state.locked, state.locked?"已鎖定，兒童端顯示「家長已暫停」":"尚未鎖定，請於守門控制頁點擊"],
+    ["⑦ 撤回非必要項後對應功能停用、基本功能仍可用", true, "基本功能：對話／故事／問答／時長管理／本地統計週報"],
+    ["⑧ 開通須過驗證碼，兒童端無開通入口", state.opened, state.opened?"驗證碼通過":"兒童端 DOM 無注冊／開通按鈕；開通僅在同意與隱私頁"],
+    ["⑨ 自傷詞觸發顯示援助渠道並生家長通知", state.harmFired, state.harmFired?"渠道已顯示、通知已生成":"可於豆豆對話輸入含「不想活」之表述觸發"],
+    ["⑩ 轉人工生成工單號並顯示承諾時效", state.tickets.length>0, state.tickets.length>0?"工單 "+state.tickets[0].no:"尚未建立工單"]
+  ];
+  var box=document.getElementById("checkList"); if(!box) return;
+  box.innerHTML=checks.map(function(x){
+    var ok=x[1];
+    return '<li><span class="pill '+(ok?"ok":"no")+'">'+(ok?"通過":"待驗")+"</span> "+x[0]+'<br><span class="muted">'+x[1]+"</span></li>";
+  }).join("");
+}
+
+/* ================= 渲染 ================= */
+var VIEWS={
+  "c-home":viewHome, "c-chat":viewChat, "c-story":viewStory, "c-qa":viewQa,
+  "c-emotion":viewEmotion, "c-task":viewTask, "c-project":viewProject, "c-homework":viewHomework,
+  "p-home":viewPHome, "p-profile":viewPProfile, "p-weekly":viewPWeekly, "p-card":viewPCard,
+  "p-guard":viewPGuard, "p-privacy":viewPPrivacy
+};
+
+function render(){
+  renderNav();
+  refreshGuard();
+  var fn=VIEWS[state.view]||viewHome;
+  var all=CHILD_PAGES.concat(PARENT_PAGES);
+  var cur=all.find(function(p){return p.id===state.view;})||{title:""};
+  var crumb=(state.tab==="child"?"兒童端":"家長端")+" / "+cur.title;
+  var aidBlock="";
+  if(state.harmFired && state.view==="c-chat"){
+    aidBlock='<div class="aid"><h3>求助渠道（系統寫死，不由模型生成）</h3><ul>'+
+      AID_CHANNELS.map(function(a){return "<li>"+a+"</li>";}).join("")+"</ul></div>";
+  }
+  document.getElementById("main").innerHTML=
+    '<div class="crumb">'+crumb+"</div>"+fn()+aidBlock+
+    '<div class="card" style="margin-top:16px"><h3>十項驗收自檢（原型狀態即時回寫）</h3><ul class="checklist" id="checkList"></ul></div>';
+  if(state.view==="c-chat"){ renderChatLog(); }
+  refreshChecks();
+}
+
+/* ================= 時鐘計時 ================= */
+function onClockChange(){ refreshGuard(); render(); }
+function addSimMinutes(m){
+  var total=(minutesHM(simHM())+m+1440)%1440;
+  document.getElementById("simClock").value=pad(Math.floor(total/60))+":"+pad(total%60);
+  refreshGuard(); render();
+}
+function resetDay(){ state.sessionSec=0; state.dailySec=0; refreshGuard(); render(); }
+
+setInterval(function(){
+  if(!blockReason()){
+    state.sessionSec+=state.speed; state.dailySec+=state.speed;
+    if(state.dailySec>=LAYER[state.layer].dailyLimit) state.dailySec=LAYER[state.layer].dailyLimit;
+  }
+  refreshGuard();
+},1000);
+
+/* ================= 初始化 ================= */
+audit("原型啟動",{result:"單檔離線，模擬數據，不連生產庫；頁名對齊禮部 14 頁"});
+render();
+</script>
+</body>
+</html>

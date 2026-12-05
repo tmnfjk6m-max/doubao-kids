@@ -4,13 +4,19 @@
 
 本倉庫是一份產品設計概念提案，面向 3–12 歲兒童與其父母：兒童端提供適齡陪伴，家長端提供育兒決策。非字節跳動／豆包官方發布，亦非已上線產品。
 
+## 線上可執行版
+
+直接開啟：<https://tmnfjk6m-max.github.io/doubao-kids/>
+
+同一份單檔原型，無需安裝、無外部依賴；若 Pages 尚在部署，請稍候數十秒。
+
 ## 快速入口
 
 | 內容 | 檔案 |
 |---|---|
 | 產品設計方案（全文） | [`docs/產品設計方案.md`](docs/產品設計方案.md) |
 | Q&A 題庫（待答） | [`docs/QA題庫.md`](docs/QA題庫.md) |
-| 可交互原型（兒童端＋家長端） | [`prototype.html`](prototype.html) |
+| 可交互原型（兒童端＋家長端） | [`index.html`](index.html)／[`prototype.html`](prototype.html) |
 | 產品能力心智圖 | [`mindmap.html`](mindmap.html) |
 | 十頁簡報（方向鍵翻頁） | [`deck.html`](deck.html) |
 | 三張視覺稿 | [`assets/`](assets/) |
